@@ -152,3 +152,28 @@ test('Verify that PUT_RAW has created an appropriate index', t => {
     t.deepEquals(d, indexEntries.shift())
   })
 })
+
+test('enumerating replaced raw documents retains their indexed IDs', async t => {
+  const index = global[indexName]
+  const expected = [
+    { _id: 0, _doc: carData[0] },
+    { _id: 1, _doc: { text: 'this is an altered raw doc' } },
+    { _id: 2, _doc: { text: 'this is an altered raw doc for 2' } }
+  ]
+  t.deepEquals(await index.ALL_DOCUMENTS(), expected)
+  t.deepEquals(await index.DOCUMENTS(), expected)
+  t.deepEquals((await index.QUERY({ ALL_DOCUMENTS: -1 })).RESULT, expected)
+  t.deepEquals(
+    (await index.QUERY({ ALL_DOCUMENTS: -1 }, { PAGE: { SIZE: 1, NUMBER: 1 } }))
+      .RESULT,
+    expected.slice(1, 2)
+  )
+
+  // PUT_RAW's target ID is independent of the payload being stored.
+  const raw = { _id: 'display-only', text: 'another replacement' }
+  await index.PUT_RAW([raw], [1])
+  expected[1] = { _id: 1, _doc: raw }
+  t.deepEquals(await index.ALL_DOCUMENTS(), expected)
+  t.deepEquals((await index.QUERY({ ALL_DOCUMENTS: -1 })).RESULT, expected)
+  t.end()
+})

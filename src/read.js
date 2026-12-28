@@ -219,7 +219,7 @@ export class Reader {
       .all()
       .then(entries =>
         entries.map(([key, value]) => ({
-          _id: value._id,
+          _id: key[1],
           _doc: value
         }))
       )
