@@ -91,3 +91,16 @@ test('Verify that an appropriate index has been created (no raw docs)', t => {
     t.deepEquals(d, indexEntries.shift())
   })
 })
+
+test('enumerating documents without raw bodies retains indexed IDs', async t => {
+  const index = global[indexName]
+  const expected = [
+    { _id: 0, _doc: {} },
+    { _id: 1, _doc: {} }
+  ]
+  t.deepEquals(await index.ALL_DOCUMENTS(), expected)
+  t.deepEquals(await index.DOCUMENTS(), expected)
+  t.deepEquals((await index.QUERY({ ALL_DOCUMENTS: -1 })).RESULT, expected)
+  t.deepEquals(await index.ALL_DOCUMENTS(1), expected.slice(0, 1))
+  t.end()
+})
